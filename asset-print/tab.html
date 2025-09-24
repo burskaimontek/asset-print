@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Form Checklist PC</title>
+    <style>
+        body {
+            font-family: "Segoe UI", "MS Gothic", sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f2f2f2;
+            color: #333;
+            text-align: center;
+        }
+
+        .main-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #pdf-export-container {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 20px auto;
+            position: relative;
+            padding: 20mm 15mm 20mm 15mm;
+            box-sizing: border-box;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        h2 {
+            background-color: #004c99;
+            color: white;
+            padding: 10px 15px;
+            margin: 0;
+            font-size: 16px;
+            border-bottom: 1px solid #003366;
+        }
+
+        #checklistForm {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .form-container {
+            display: flex;
+            gap: 0;
+            flex-wrap: wrap;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            background-color: white;
+        }
+
+        .left-side {
+            flex: 1 1 65%;
+            border-right: 1px solid #ccc;
+            box-sizing: border-box;
+            padding: 0;
+        }
+
+        .right-side {
+            flex: 1 1 35%;
+            box-sizing: border-box;
+            padding: 0;
+        }
+
+        .middle {
+            background: white;
+            border: 1px solid #ccc;
+            border-top: none;
+            margin-top: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 0;
+        }
+
+        table td {
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        table td:first-child {
+            width: 160px;
+            font-weight: bold;
+            background-color: #f9f9f9;
+        }
+
+        .detail-setting .section-header td {
+            background-color: #004c99 !important;
+            color: white;
+            border: 1px solid #ccc;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        input[type="text"],
+        textarea {
+            width: calc(100% - 16px);
+            padding: 6px 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 200px;
+            margin: 10px;
+            width: calc(100% - 20px);
+        }
+
+        .checkbox-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-left: none;
+            border-right: none;
+            margin: 0;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            gap: 6px;
+        }
+
+        .detail-setting td,
+        .detail-setting th {
+            padding: 10px;
+            border: 1px solid #ccc;
+            vertical-align: top;
+        }
+
+        .detail-setting label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .custom-file-upload {
+            background-color: #004c99;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .custom-file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            display: inline-block;
+            margin-left: 10px;
+            font-style: italic;
+            font-size: 13px;
+        }
+        
+        .bios-config-row,
+        .detail-config-row,
+        .ip-config-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 5px;
+        }
+        
+        .bios-setup, .bios-asset,
+        .detail-admin, .detail-prod,
+        .ip-dhcp, .ip-static {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .ip-static input[type="text"] {
+            width: 180px;
+            padding: 5px 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        
+        .export-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .export-button:hover {
+            background-color: #0056b3;
+        }
+
+        @media (max-width: 768px) {
+            #pdf-export-container {
+                width: 100%;
+                min-height: auto;
+                padding: 10px;
+                box-shadow: none;
+            }
+            
+            .form-container {
+                flex-direction: column;
+            }
+            
+            .left-side, .right-side {
+                width: 100%;
+                border-right: none;
+            }
+            
+            .left-side h2, .right-side h2 {
+                margin-top: 20px;
+            }
+            
+            input[type="text"],
+            textarea {
+                width: calc(100% - 20px);
+                margin: 0 10px;
+            }
+            
+            textarea {
+                min-height: 150px;
+            }
+            
+            .checkbox-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .bios-config-row,
+            .detail-config-row,
+            .ip-config-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .bios-setup, .bios-asset,
+            .detail-admin, .detail-prod,
+            .ip-dhcp, .ip-static {
+                min-width: unset;
+                width: 100%;
+            }
+            
+            .ip-static input[type="text"] {
+                width: calc(100% - 100px);
+            }
+            
+            .custom-file-upload {
+                width: 100%;
+                text-align: center;
+            }
+        }
+        
+        .hdd-password-container {
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            background-color: #f9f9f9;
+            margin-bottom: 20px;
+        }
+
+        .hdd-password-container h2 {
+            background-color: #004c99;
+            color: white;
+            padding: 10px 15px;
+            margin: -10px -15px 15px -15px;
+            font-size: 16px;
+            border-bottom: 1px solid #003366;
+            text-align: left;
+        }
+
+        .hdd-password-container input {
+            width: 100%;
+            padding: 8px 10px;
+            box-sizing: border-box;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div id="pdf-export-container">
+        <form id="checklistForm">
+            <div class="form-container">
+                <div class="left-side">
+                    <h2>CPU INFORMATION</h2>
+                    <table>
+                        <tr><td>COMPUTER NAME</td><td><input type="text" name="computer_name" id="computerName"></td></tr>
+                        <tr><td>MODEL</td><td><input type="text" name="cpu_model" id="cpuModel"></td></tr>
+                        <tr><td>S/N</td><td><input type="text" name="cpu_sn" id="cpuSN"></td></tr>
+                        <tr><td>A/N</td><td><input type="text" name="cpu_an" id="cpuAN"></td></tr>
+                        <tr><td>SSD</td><td><input type="text" name="cpu_ssd" id="cpuSSD"></td></tr>
+                        <tr><td>ROM</td><td><input type="text" name="cpu_rom" id="cpuRom"></td></tr>
+                        <tr><td>RAM</td><td><input type="text" name="cpu_ram" id="cpuRam"></td></tr>
+                        <tr><td>PROCESSOR</td><td><input type="text" name="cpu_processor" id="cpuProcessor"></td></tr>
+                    </table>
+                    <h2>MONITOR INFORMATION</h2>
+                    <table>
+                        <tr><td>MODEL</td><td><input type="text" name="monitor_model" id="monitorModel"></td></tr>
+                        <tr><td>S/N</td><td><input type="text" name="monitor_sn" id="monitorSN"></td></tr>
+                        <tr><td>A/N</td><td><input type="text" name="monitor_an" id="monitorAN"></td></tr>
+                    </table>
+                    <h2>OWNERSHIP INFORMATION</h2>
+                    <table>
+                        <tr><td>USER</td><td><input type="text" name="owner_user" id="ownerUser"></td></tr>
+                        <tr><td>NPK</td><td><input type="text" name="owner_npk" id="ownerNPK"></td></tr>
+                        <tr><td>DEPARTMENT</td><td><input type="text" name="owner_dept" id="ownerDept"></td></tr>
+                        <tr><td>EXT.</td><td><input type="text" name="owner_ext" id="ownerExt"></td></tr>
+                        <tr><td>LOCATION</td><td><input type="text" name="owner_location" id="ownerLocation"></td></tr>
+                    </table>
+                </div>
+                <div class="right-side">
+                    <div class="hdd-password-container">
+                        <h2>HDD PASSWORD</h2>
+                        <input type="text" name="hdd_password" id="hddPassword" placeholder="Masukkan HDD Password" />
+                    </div>
+                </div>
+            </div>
+            <div class="middle">
+                <h2>USAGE EXPLANATION</h2>
+                <div class="checkbox-row">
+                    <label class="checkbox-label" id="usageProjectSupportLabel"><input type="checkbox" name="usage_explanation" value="Project Support" > Project Support</label>
+                    <label class="checkbox-label" id="usageNewSystemLabel"><input type="checkbox" name="usage_explanation" value="New System" > New System</label>
+                    <label class="checkbox-label" id="usageReplacementLabel"><input type="checkbox" name="usage_explanation" value="Replacement" checked> Replacement</label>
+                    <label class="checkbox-label" id="usageAdditionalLabel"><input type="checkbox" name="usage_explanation" value="Additional" > Additional</label>
+                </div>
+            </div>
+            <table class="detail-setting">
+                <tr class="section-header">
+                    <td>ITEM</td>
+                    <td>DETAIL SETTING</td>
+                </tr>
+                <tr>
+                    <td>USE IMAGE</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <label class="custom-file-upload">
+                                <span style="min-width: 120px; font-weight: bold;">Upload Image:</span>
+                                <input type="file" id="fileInput" name="use_image_file" accept="image/*">
+                            </label>
+                            <span class="file-name" id="fileName">No file selected.</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>OPERATING SYSTEM</td>
+                    <td> 
+                        <label><input type="checkbox" name="operating_system[]" value="WINDOWS VISTA" id="osVista" > WINDOWS VISTA</label>
+                        <label><input type="checkbox" name="operating_system[]" value="WINDOWS XP" id="osXP" > WINDOWS XP</label>
+                        <label><input type="checkbox" name="operating_system[]" value="WINDOWS 7" id="os7" > WINDOWS 7</label>
+                        <label><input type="checkbox" name="operating_system[]" value="WINDOWS 8" id="os8" > WINDOWS 8</label>
+                        <label><input type="checkbox" name="operating_system[]" value="WINDOWS 8.1" id="os81" > WINDOWS 8.1</label>
+                        <label><input type="checkbox" name="operating_system[]" value="WINDOWS 10" id="os10" checked> WINDOWS 10</label>
+                        <label><input type="checkbox" name="operating_system[]" value="Other (Andorid Ver. 13)" id="osOther" > Other (Andorid Ver. 13)</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>SERVICE PACKS</td>
+                    <td>
+                        <label><input type="checkbox" name="service_packs[]" value="XP Compatibility Pack ( Windows 7 Only )" id="serviceXP" > XP Compatibility Pack ( Windows 7 Only )</label>
+                        <label><input type="checkbox" name="service_packs[]" value="Windows Service Pack 2" id="serviceWindows" > Windows Service Pack 2</label>
+                        <label><input type="checkbox" name="service_packs[]" value="Office 2003 Service Pack 3" id="serviceOffice33" > Office 2003 Service Pack 3</label>
+                        <label><input type="checkbox" name="service_packs[]" value="Office 2007 Service Pack 3" id="serviceOffice73" > Office 2007 Service Pack 3</label>
+                        <label><input type="checkbox" name="service_packs[]" value="Office 2007 Converter" id="serviceOffice7Con" checked> Office 2007 Converter</label>
+                        <label><input type="checkbox" name="service_packs[]" value="Outlook setting (POP 3 server from Administrator)" id="serviceOutlooksett" > Outlook setting (POP 3 server from Administrator)</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>OFFICE</td>
+                    <td>
+                        <label><input type="checkbox" name="office_suite[]" value="Microsoft Office 2016 (Standard)" id="office2016" checked> Microsoft Office 2016 (Standard)</label>
+                        <label><input type="checkbox" name="office_suite[]" value="Microsoft Office 2013 (Standard)" id="office2013" > Microsoft Office 2013 (Standard)</label>
+                        <label><input type="checkbox" name="office_suite[]" value="Microsoft Office 2010 (Standard)" id="office2010" > Microsoft Office 2010 (Standard)</label>
+                        <label><input type="checkbox" name="office_suite[]" value="Microsoft Office 2010 (Professional)" id="office2010Pro" > Microsoft Office 2010 (Professional)</label>
+                        <label><input type="checkbox" name="office_suite[]" value="Microsoft Office 2007 (Standard)" id="office2007" > Microsoft Office 2007 (Standard)</label>
+                        <label><input type="checkbox" name="office_suite[]" value="Microsoft Office 2007 (Professional)" id="office2007Pro" > Microsoft Office 2007 (Professional)</label>
+                        <label><input type="checkbox" name="office_suite[]" value="Microsoft Office 2003 (Standard)" id="office2003" > Microsoft Office 2003 (Standard)</label>
+                        <label><input type="checkbox" name="office_suite[]" value="Microsoft Office 2003 (Professional)" id="office2003Pro" > Microsoft Office 2003 (Professional)</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>APPLICATIONS</td>
+                    <td>
+                        <label><input type="checkbox" name="applications[]" value="Kaspersky/Sophos Antivirus" id="appKospos" checked> Kaspersky/Sophos Antivirus</label>
+                        <label><input type="checkbox" name="applications[]" value="Forti Client" id="appForti" checked> Forti Client</label>
+                        <label><input type="checkbox" name="applications[]" value="QAD Application" id="appQAD" checked> QAD Application</label>
+                        <label><input type="checkbox" name="applications[]" value="Desktop Central" id="aplightpDesktopCentral" checked> Desktop Central</label>
+                        <label><input type="checkbox" name="applications[]" value="Izarc" id="appIzarc" checked> Izarc</label>
+                        <label><input type="checkbox" name="applications[]" value="doPDF" id="appDoPDF" checked> doPDF</label>
+                        <label><input type="checkbox" name="applications[]" value="Internet Explorer" id="appInternet" checked> Internet Explorer</label>
+                        <label><input type="checkbox" name="applications[]" value="Adobe Acrobat Reader" id="appAcrobatReader" checked> Adobe Acrobat Reader</label>
+                        <label><input type="checkbox" name="applications[]" value="AR Japanese Language Support" id="appARJ" checked> AR Japanese Language Support</label>
+                        <label><input type="checkbox" name="applications[]" value="DIA ( Visio Free )" id="appDIA" checked> DIA ( Visio Free )</label>
+                        <label><input type="checkbox" name="applications[]" value="Mdaemon Outlook Connector" id="appDaemon" checked> Mdaemon Outlook Connector</label>
+                        <label><input type="checkbox" name="applications[]" value="GIMP" id="appGIMP" checked> GIMP</label>
+                        <label><input type="checkbox" name="applications[]" value="Mozilla Firefox" id="appFirefox" checked> Mozilla Firefox</label>
+                        <label><input type="checkbox" name="applications[]" value="Panasonic Panaboard Document Manager" id="appPanasonic" checked> Panasonic Panaboard Document Manager</label>
+                        <label><input type="checkbox" name="applications[]" value="K-lite Codec Pack" id="appKlite" checked> K-lite Codec Pack</label>
+                        <label><input type="checkbox" name="applications[]" value="Genian" id="appGenian" checked> Genian</label>
+                        <label><input type="checkbox" name="applications[]" value="SSH Client : Putty & WinSCP" id="appSSHClient" checked> SSH Client : Putty & WinSCP</label>
+                        <label><input type="checkbox" name="applications[]" value="Yahoo Messenger" id="appYahoo" checked> Yahoo Messenger</label>
+                        <label><input type="checkbox" name="applications[]" value="Skype" id="appSkype" checked> Skype</label>
+                        <label><input type="checkbox" name="applications[]" value="Cisco AnyConnect" id="appCisco" checked> Cisco AnyConnect</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>GENERAL SETTING AND POLICY</td>
+                    <td>
+                        <label><input type="checkbox" name="general_settings[]" value="Devide partition drive C:" id="genDividePartition" checked> Devide partition drive C:</label>
+                        <label><input type="checkbox" name="general_settings[]" value="Grant Power users enable to add/remove device" id="genGrantPowerUsers" checked> Grant Power users enable to add/remove device</label>
+                        <label><input type="checkbox" name="general_settings[]" value="Regional Setting: Japanese/katakana lang supp." id="genRegionalSetting" checked> Regional Setting: Japanese/katakana lang supp.</label>
+                        <label><input type="checkbox" name="general_settings[]" value="Asian Language support" id="genAsianLang" checked> Asian Language support.</label>
+                        <label><input type="checkbox" name="general_settings[]" value="Disable System Restore (XP only)" id="genDisableSystem" checked> Disable System Restore (XP only)</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>REMOTE AGENT</td>
+                    <td>
+                        <label><input type="checkbox" name="remote_agent[]" value="Install Host" id="remoteInstall" checked> Install Host</label>
+                        <label><input type="checkbox" name="remote_agent[]" value="Check Remote Function" id="remoteCheckFunction" checked> Check Remote Function</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>NETWORK SETTING</td>
+                    <td>
+                        <label><input type="checkbox" name="network_settings[]" value="Join Domain" id="netJoinDomain" checked> Join Domain</label>
+                        <div class="ip-config-row">
+                            <label class="ip-dhcp">
+                                <input type="checkbox" id="dhcpCheckbox" name="ip_type" value="DHCP" checked> DHCP
+                            </label>
+                            <label class="ip-static">
+                                <input type="checkbox" id="staticCheckbox" name="ip_type" value="Static" > Static IP:
+                                <input type="text" id="staticInput" name="static_ip_address" placeholder="" disabled>
+                            </label>
+                        </div>
+                        <label><input type="checkbox" name="network_settings[]" value="MAC ADDRESS" id="netMacAddressCheck" checked> MAC ADDRESS <input type="text" name="mac_address" id="macAddress" placeholder="Enter MAC Address" style="width: auto;"></label>
+                        <label><input type="checkbox" name="network_settings[]" value="WIRELESS MAC ADDRESS" id="netWirelessMacCheck" checked> WIRELESS MAC ADDRESS <input type="text" name="wireless_mac_address" id="wirelessMacAddress" placeholder="Enter Wireless MAC" style="width: auto;"></label>
+                        <label><input type="checkbox" name="network_settings[]" value="Add User Admins group as Administrator and Power users" id="netAddUserGroup" checked> Add User Admins group as Administrator and Power users</label>
+                        <div style="padding-left: 25px;"><strong>Administrator Users:</strong> <input type="text" name="admin_users" id="adminUsers" placeholder="List Admin Users" style="width: calc(100% - 160px);"></div>
+                        <div style="padding-left: 25px;"><strong>Power Users:</strong> <input type="text" name="power_users" id="powerUsers" placeholder="List Power Users" style="width: calc(100% - 130px);"></div>
+                        <label><input type="checkbox" name="network_settings[]" value="Create localuser ( PowerUser Member )" id="netCreateLocalUser" checked> Create localuser ( PowerUser Member )</label>
+                        <label><input type="checkbox" name="network_settings[]" value="Set Administrator Password (default)" id="netSetAdminPassword" checked> Set Administrator Password (default)</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>DETAIL LOCATION</td>
+                    <td>
+                        <div class="detail-config-row">
+                            <label class="detail-admin">
+                                <input type="checkbox" id="adminCheckbox" name="location_type" value="ADMINISTRATION" > ADMINISTRATION
+                            </label>
+                            <label class="detail-prod">
+                                <input type="checkbox" id="prodCheckbox" name="location_type" value="PRODUCTION" checked> PRODUCTION
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>BIOS SETTINGS</td>
+                    <td>
+                        <div class="hardware-config-row">
+                            <label class="setup-password">
+                                <input type="checkbox" id="setupPassword" name="setup-password" value="SETUP PASSWORD" checked> SETUP PASSWORD
+                            </label>
+                            <label class="assetTag">
+                                <input type="checkbox" id="assetTag" name="asset-tag" value="ASSET TAG" checked> ASSET TAG
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </div>
+    <button class="export-button" onclick="exportToPDF()">Ekspor ke PDF</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="MS-Gothic-01-normal.js"></script>
+<script src="calibri-normal.js"></script>
+<script src="calibrib-bold.js"></script>
+<script>
+  function exportToPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+
+    const computerName = document.getElementById("computerName").value || "-";
+    const cpuModel = document.getElementById("cpuModel").value || "-";
+    const cpuSN = document.getElementById("cpuSN").value || "-";
+    const cpuAN = document.getElementById("cpuAN").value || "-";
+    const cpuSSD = document.getElementById("cpuSSD").value || "-";
+    const cpuRom = document.getElementById("cpuRom").value || "-";
+    const cpuRam = document.getElementById("cpuRam").value || "-";
+    const cpuProcessor = document.getElementById("cpuProcessor").value || "-";
+    const monitorModel = document.getElementById("monitorModel").value || "-";
+    const monitorSN = document.getElementById("monitorSN").value || "-";
+    const monitorAN = document.getElementById("monitorAN").value || "-";
+    const ownerUser = document.getElementById("ownerUser").value || "-";
+    const ownerNPK = document.getElementById("ownerNPK").value || "-";
+    const ownerDept = document.getElementById("ownerDept").value || "-";
+    const ownerExt = document.getElementById("ownerExt").value || "-";
+    const ownerLocation = document.getElementById("ownerLocation").value || " ";
+    const hddPassword = document.getElementById("hddPassword").value || "-";
+    const fileInput= document.getElementById("fileInput").value || " ";
+    const staticIP = document.getElementById("staticInput").value || " ";
+    const macAddress = document.getElementById("macAddress").value || "-";
+    const wirelessMacAddress = document.getElementById("wirelessMacAddress").value || "-";
+    const adminUsers = document.getElementById("adminUsers").value || " ";
+    const powerUsers = document.getElementById("powerUsers").value || " ";
+
+    function fakeBoldText(doc, text, x, y, angle = 0, offset = 0.06) {
+        const shifts = [
+            [0, 0],
+            [offset, 0],
+            [0, offset],
+            [offset, offset]
+        ];
+
+        shifts.forEach(([dx, dy]) => {
+            doc.text(text, x + dx, y + dy, { angle });
+        });
+    }
+
+    function drawCheckIfChecked(doc, checkboxId, x, y) {
+        const checkbox = document.querySelector(`#${checkboxId}`);
+        if (checkbox && checkbox.checked) {
+            doc.setLineWidth(0.2); 
+            doc.line(x - 0.5, y, x, y + 0.5);
+            doc.line(x, y + 0.5, x + 1, y - 0.5);
+        }
+    }
+
+    // Bagian warna
+    doc.setFillColor(146, 208, 80);
+    doc.setDrawColor(0, 0, 0);
+    doc.rect(11.05, 17, 185, 3, "F"); //CPU INFORMATION
+    doc.rect(11.05, 41, 114.10, 3, "F"); //MONITOR INFORMATION
+    doc.rect(125.20, 47, 71, 3, "F"); //REQUIRED SOFTWARE
+    doc.rect(11.05, 53, 114.10, 3, "F"); //OWNERSHIP INFORMATION
+    doc.rect(11.05, 71, 185, 3, "F"); //USAGE EXPLANATION
+    doc.rect(5.55, 87, 190.50, 3, "F"); //Item & Detail Setting
+    doc.rect(11.05, 249, 185, 3, "F"); //Detail Location
+
+    // Bagian Atas
+    doc.setLineWidth(0.30);
+    doc.line(5.55, 10.50, 196.35, 10.50); //Top line
+    doc.line(5.55, 255, 196.35, 255); //Bottom line
+    doc.line(5.70, 10.40, 5.70, 255.10); //Left line    
+    doc.line(11.05, 10.40, 11.05, 255.10); //Secon left line
+    doc.line(196.20, 10.40, 196.20, 255.10); //Right line
+    doc.line(11.05, 17, 196.30, 17); //Atas CPU INFORMATION
+    doc.line(11.05, 20, 196.30, 20); //Bawah CPU INFORMATION
+    doc.line(125.30, 10.40, 125.30, 71); // Pemisah kiri kanan
+    doc.setLineWidth(0.10);
+    doc.line(11.05, 23, 196.30, 23); //Model
+    doc.line(11.05, 26, 196.30, 26); //S/N
+    doc.line(11.05, 29, 196.30, 29); //A/N
+    doc.line(11.05, 32, 196.30, 32); //SSD
+    doc.line(11.05, 35, 196.30, 35); //ROM
+    doc.line(11.05, 38, 196.30, 38); //RAM
+    doc.setLineWidth(0.30);
+    doc.line(11.05, 41, 125.20, 41); //Monitor Info atas
+    doc.line(11.05, 44, 125.20, 44); //Monitor Info bawah
+    doc.setLineWidth(0.10);
+    doc.line(196.30, 41, 125.20, 41) //Samping garis monitor atas
+    doc.line(196.30, 44, 125.20, 44); //Samping garis monitor bawah
+    doc.setLineWidth(0.30);
+    doc.line(196.30, 47, 125.20, 47); //Required soft atas
+    doc.line(196.30, 50, 125.20, 50); //Required soft bawah
+    doc.setLineWidth(0.10);
+    doc.line(11.05, 47, 125.20, 47); //Model monitor
+    doc.line(11.05, 50, 125.20, 50); //S/N monitor
+    doc.setLineWidth(0.30);
+    doc.line(5.55, 53, 125.20, 53); //Atas OWNERSHIP
+    doc.line(11.05, 56, 125.20, 56); //Bawah OWNERSHIP
+    doc.setLineWidth(0.10)
+    doc.line(196.30, 53, 125.20, 53); //Samping garis Ownership atas
+    doc.line(196.30, 56, 125.20, 56); //Samping garis Ownership bawah
+    doc.line(11.05, 59, 196.30, 59); //User
+    doc.line(11.05, 62, 196.30, 62); //NPK
+    doc.line(11.05, 65, 196.30, 65); //Dept
+    doc.line(11.05, 68, 196.30, 68); //Ext
+    doc.setLineWidth(0.30);
+    doc.line(11.05, 71, 196.30, 71); //USAGE EXPLANATION atas
+    doc.line(11.05, 74, 196.30, 74); //USAGE EXPLANATION bawah
+    doc.line(56.40, 74, 56.40, 77); //Pemisah project dan new device
+    doc.line(125.30, 74, 125.30, 77); //Pemisah new device dan replacement
+    doc.line(163.25, 74, 163.25, 77); //Pemisah replacement dan Additional
+    doc.setLineWidth(0.20);
+    doc.rect(12.90, 74.25, 2.5, 2.5); //Kotak Projectsupport
+    doc.rect(58.65, 74.25, 2.5, 2.5); //Kotak New Device
+    doc.rect(127, 74.25, 2.5, 2.5); //Kotak Replacement
+    doc.rect(165.55, 74.25, 2.5, 2.5); //Kotak Additional
+    doc.setLineWidth(0.30);
+    doc.line(11.05, 77, 196.30, 77); //Detail atas
+    doc.line(11.05, 80, 196.30, 80); //Detail bawah
+
+    // Bagian Tengah
+    doc.setLineWidth(0.30);
+    doc.line(5.55, 87, 196.30, 87); //Atas Item & Detail Setting
+    doc.line(5.55, 90, 196.30, 90); //Bawah Item & Detail Setting
+    doc.line(43.45, 87, 43.50, 255.10); //Pemisah kiri kanan pertama
+    doc.line(50, 90, 50, 255.10); //Pemisah kiri kanan kedua
+    doc.line(50.50, 90, 50.50, 255.10); //Pemisah kiri kanan ketiga
+    doc.setLineWidth(0.10);
+    doc.line(50.60, 93, 196.30, 93); //Location name
+    doc.line(50.60, 96, 196.30, 96); //Windows Vista
+    doc.line(50.60, 99, 196.30, 99); //Windows 8.1
+    doc.setLineWidth(0.20);
+    doc.rect(44.30, 90.25, 2.5, 2.5); //Centang Location name
+    doc.rect(44.30, 93.25, 2.5, 2.5); //Centang WS Vista
+    doc.rect(74.30, 93.25, 2.5, 2.5); //Centang WS XP
+    doc.rect(104.30, 93.25, 2.5, 2.5); //Centang WS 7
+    doc.rect(134.30, 93.25, 2.5, 2.5); //Centang WS 8
+    doc.rect(44.30, 96.25, 2.5, 2.5); //Centang WS 8.1
+    doc.rect(164.30, 93.25, 2.5, 2.5); //Centang WS 10
+    doc.rect(89.30, 96.25, 2.5, 2.5); //Centang Other (Andorid Ver. 13)
+    doc.rect(44.30, 99.25, 2.5, 2.5); //Centang XP Compatibility Pack
+    doc.rect(44.30, 102.25, 2.5, 2.5); //Centang Windows Service Pack 2
+    doc.rect(44.30, 105.25, 2.5, 2.5); //Centang Office 2003 Service Pack 3
+    doc.rect(44.30, 108.25, 2.5, 2.5); //Centang Office 2007 Service Pack 3
+    doc.rect(44.30, 111.25, 2.5, 2.5); //Centang Office 2007 Converter
+    doc.rect(44.30, 114.25, 2.5, 2.5); //Centang Outlook setting
+    doc.rect(44.30, 117.25, 2.5, 2.5); //Centang Microsoft Office 2016
+    doc.rect(44.30, 120.25, 2.5, 2.5); //Centang Microsoft Office 2013
+    doc.rect(44.30, 123.25, 2.5, 2.5); //Centang Microsoft Office 2010
+    doc.rect(44.30, 126.25, 2.5, 2.5); //Centang Microsoft Office 2010 Pro
+    doc.rect(44.30, 129.25, 2.5, 2.5); //Centang Microsoft Office 2007
+    doc.rect(44.30, 132.25, 2.5, 2.5); //Centang Microsoft Office 2007 Pro
+    doc.rect(44.30, 135.25, 2.5, 2.5); //Centang Microsoft Office 2003
+    doc.rect(44.30, 138.25, 2.5, 2.5); //Centang Microsoft Office 2003 Pro
+    doc.setLineWidth(0.10)
+    doc.line(50.60, 102, 196.30, 102); //XP Compatibility Pack
+    doc.line(50.60, 105, 196.30, 105); //Windows Service Pack 2
+    doc.line(50.60, 108, 196.30, 108); //Office 2003 Service Pack 3
+    doc.line(50.60, 111, 196.30, 111); //Office 2007 Service Pack 3
+    doc.line(50.60, 114, 196.30, 114); //Office 2007 Converter
+    doc.line(50.60, 117, 196.30, 117); //Outlook setting
+    doc.line(50.60, 120, 196.30, 120); //Microsoft Office 2016
+    doc.line(50.60, 123, 196.30, 123); //Microsoft Office 2013
+    doc.line(50.60, 126, 196.30, 126); //Microsoft Office 2010
+    doc.line(50.60, 129, 196.30, 129); //Microsoft Office 2010 Pro
+    doc.line(50.60, 132, 196.30, 132); //Microsoft Office 2007
+    doc.line(50.60, 135, 196.30, 135); //Microsoft Office 2007 Pro
+    doc.line(50.60, 138, 196.30, 138); //Microsoft Office 2003
+    doc.setLineWidth(0.30);
+    doc.line(11.05, 141, 50.10, 141); //Pemisah Applications dengan Office, Service Pack, OS
+    doc.line(50.60, 141, 196.30, 141); //Pemisah Applications dengan Office, Service Pack, OS
+    doc.setLineWidth(0.20);
+    doc.rect(44.30, 141.25, 2.5, 2.5); //Centang Kaspersky/Sophos Antivirus
+    doc.rect(44.30, 144.25, 2.5, 2.5); //Centang Forti Client
+    doc.rect(44.30, 147.25, 2.5, 2.5); //Centang QAD Application
+    doc.rect(44.30, 150.25, 2.5, 2.5); //Centang Desktop Central
+    doc.rect(44.30, 153.25, 2.5, 2.5); //Centang Izarc
+    doc.rect(44.30, 156.25, 2.5, 2.5); //Centang doPDF
+    doc.rect(44.30, 159.25, 2.5, 2.5); //Centang Internet Explorer
+    doc.rect(44.30, 162.25, 2.5, 2.5); //Centang Adobe Acrobat Reader
+    doc.rect(44.30, 165.25, 2.5, 2.5); //Centang AR Japanese Language Support
+    doc.rect(44.30, 168.25, 2.5, 2.5); //Centang DIA ( Visio Free )
+    doc.rect(44.30, 171.25, 2.5, 2.5); //Centang Mdaemon Outlook Connector
+    doc.rect(44.30, 174.25, 2.5, 2.5); //Centang GIMP
+    doc.rect(44.30, 177.25, 2.5, 2.5); //Centang Mozilla Firefox
+    doc.rect(44.30, 180.25, 2.5, 2.5); //Centang Panasonic Panaboard Document Manager
+    doc.rect(44.30, 183.25, 2.5, 2.5); //Centang K-lite Codec Pack
+    doc.rect(44.30, 186.25, 2.5, 2.5); //Centang Genian
+    doc.rect(44.30, 189.25, 2.5, 2.5); //Centang SSH Client : Putty & WinSCP
+    doc.rect(44.30, 192.25, 2.5, 2.5); //Centang Yahoo Messenger
+    doc.rect(44.30, 195.25, 2.5, 2.5); //Centang Skype
+    doc.rect(44.30, 198.25, 2.5, 2.5); //Centang Cisco AnyConnect
+    doc.setLineWidth(0.10);
+    doc.line(50.60, 144, 196.30, 144); //Kaspersky/Sophos Antivirus
+    doc.line(50.60, 147, 196.30, 147); //Forti Client
+    doc.line(50.60, 150, 196.30, 150); //QAD Application
+    doc.line(50.60, 153, 196.30, 153); //Desktop Central
+    doc.line(50.60, 156, 196.30, 156); //Izarc
+    doc.line(50.60, 159, 196.30, 159); //doPDF
+    doc.line(50.60, 162, 196.30, 162); //Internet Explorer
+    doc.line(50.60, 165, 196.30, 165); //Adobe Acrobat Reader
+    doc.line(50.60, 168, 196.30, 168); //AR Japanese Language Support
+    doc.line(50.60, 171, 196.30, 171); //DIA ( Visio Free )
+    doc.line(50.60, 174, 196.30, 174); //Mdaemon Outlook Connector
+    doc.line(50.60, 177, 196.30, 177); //GIMP
+    doc.line(50.60, 180, 196.30, 180); //Mozilla Firefox
+    doc.line(50.60, 183, 196.30, 183); //Panasonic Panaboard Document Manager
+    doc.line(50.60, 186, 196.30, 186); //K-lite Codec Pack
+    doc.line(50.60, 189, 196.30, 189); //Genian
+    doc.line(50.60, 192, 196.30, 192); //SSH Client : Putty & WinSCP
+    doc.line(50.60, 195, 196.30, 195); //Yahoo Messenger
+    doc.line(50.60, 198, 196.30, 198); //Skype
+    doc.setLineWidth(0.30);
+    doc.line(11.05, 201, 50.10, 201); //Pemisah Applications dengan General Setting
+    doc.line(50.60, 201, 196.30, 201); //Pemisah Applications dengan General Setting
+    doc.setLineWidth(0.20);
+    doc.rect(44.30, 201.25, 2.5, 2.5); //Centang Devide partition
+    doc.rect(44.30, 204.25, 2.5, 2.5); //Centang Grant Power users
+    doc.rect(44.30, 207.25, 2.5, 2.5); //Centang Regional Setting
+    doc.rect(44.30, 210.25, 2.5, 2.5); //Centang Asian Language support
+    doc.rect(44.30, 213.25, 2.5, 2.5); //Centang Disable System Restore
+    doc.rect(44.30, 216.25, 2.5, 2.5); //Centang Install Host
+    doc.rect(44.30, 219.25, 2.5, 2.5); //Centang Check Remote Function
+    doc.setLineWidth(0.10);
+    doc.line(50.60, 204, 196.30, 204); //Devide partition
+    doc.line(50.60, 207, 196.30, 207); //Grant Power users
+    doc.line(50.60, 210, 196.30, 210); //Regional Setting
+    doc.line(50.60, 213, 196.30, 213); //Asian Language support
+    doc.setLineWidth(0.30);
+    doc.line(50.60, 216, 196.30, 216); //Disable System Restore
+    doc.setLineWidth(0.10);
+    doc.line(50.60, 219, 196.30, 219); //Install Host
+    doc.setLineWidth(0.30);
+    doc.line(5.55, 222, 50.10, 222); //Pemisah General, Remote dengan Network, Detail, Bios
+    doc.line(50.60, 222, 196.30, 222); //Pemisah General, Remote dengan Network, Detail, Bios
+    doc.setLineWidth(0.20);
+    doc.rect(44.30, 222.25, 2.5, 2.5); //Centang Join Domain
+    doc.rect(44.30, 225.25, 2.5, 2.5); //Centang DHCP
+    doc.rect(116.60, 225.25, 2.5, 2.5); //Centang Static IP
+    doc.rect(44.30, 228.25, 2.5, 2.5); //Centang MAC Address
+    doc.rect(44.30, 231.25, 2.5, 2.5); //Centang Wireless MAC Address
+    doc.rect(44.30, 234.25, 2.5, 2.5); //Centang Add User Admins group
+    doc.rect(44.30, 243.25, 2.5, 2.5); //Centang Create localuser
+    doc.rect(44.30, 246.25, 2.5, 2.5); //Centang Set Administrator Password
+    doc.setFillColor(255, 255, 255);
+    doc.setDrawColor(0, 0, 0);
+    doc.rect(44.30, 249.25, 2.5, 2.5, "FD"); //Centang Administration
+    doc.rect(144.55, 249.25, 2.5, 2.5, "FD"); //Centang Production
+    doc.rect(44.30, 252.25, 2.5, 2.5); //Centang Setup Password
+    doc.rect(123.95, 252.25, 2.5, 2.5); //Centang Asset Tag
+    doc.setLineWidth(0.10);
+    doc.line(50.60, 225, 196.30, 225); //Join Domain
+    doc.line(50.60, 228, 196.30, 228); //DHCP & Static IP
+    doc.line(50.60, 231, 196.30, 231); //MAC Address
+    doc.line(50.60, 234, 196.30, 234); //Wireless MAC Address
+    doc.line(50.60, 237, 196.30, 237); //Add User Admins group
+    doc.line(50.60, 240, 196.30, 240); //Administrator Users
+    doc.line(50.60, 243, 196.30, 243); //Power Users
+    doc.line(50.60, 246, 196.30, 246); //Create localuser
+    doc.setLineWidth(0.30);
+    doc.line(50.60, 249, 196.30, 249); //Set Administrator Password
+    doc.setLineWidth(0.10);
+    doc.line(50.60, 252, 196.30, 252); //Administration & Production
+
+    // Bagian bawah
+    doc.setLineWidth(0.20);
+    doc.line(68.20, 257.50, 196.20, 257.50); //Atas ttd
+    doc.line(68.20, 261, 196.20, 261); //Pemisah horizontal pertama
+    doc.line(68.20, 257.40, 68.20, 280.35); //Kiri ttd
+    doc.line(100.20, 257.40, 100.20, 280.35); //Pemisah RECEIVED BY (IT) dengan REGISTER ASSET (IT)
+    doc.line(132.20, 257.40, 132.20, 280.35); //Pemisah REGISTER ASSET (IT) dengan CHECKID T (IT)
+    doc.line(164.20, 257.40, 164.20, 280.35); //Pemisah CHECKID T (IT) dengan SET (IT)
+    doc.line(196.20, 257.40, 196.20, 280.35); //Kanan ttd
+    doc.line(68.20, 277.70, 196.20, 277.70); //Pemisah horizontal kedua
+    doc.line(68.20, 280.25, 196.15, 280.25); //Bawah ttd
+    doc.line(68.20, 280.80, 196.20, 280.80); //Atas date
+    doc.line(68.20, 280.70, 68.20, 284.90); //Kiri date
+    doc.line(100.20, 280.70, 100.20, 284.90); //Pemisah date pertama
+    doc.line(132.20, 280.70, 132.20, 284.90); //Pemisah date kedua
+    doc.line(164.20, 280.70, 164.20, 284.90); //Pemisah date ketiga
+    doc.line(196.20, 280.70, 196.20, 284.90); //Kanan date
+    doc.line(68.20, 284.80, 196.20, 284.80); ///Bawah date
+
+    // Bagian Text
+    doc.setFont("MS-Gothic-01", "normal");
+    doc.setFontSize(7.5);
+    doc.text("INFORMATION TECHNOLOGY", 19.25, 6.50);
+    doc.text("PC Setting Checklist", 170, 6.50);
+    doc.text("COMPUTER NAME  : " + computerName, 11.50, 13.25);
+    doc.text("HDD PASSWORD  : " + hddPassword, 125.80, 13.25);
+    doc.setFontSize(7);
+    fakeBoldText(doc, "<--CHECKED BY IT-->", 9.25, 44, 90);
+    fakeBoldText(doc, "<-NEED USER CONFIRMATION->", 9.25, 86, 90)
+    fakeBoldText(doc, "<--GHOST IMAGE PRE INSTALLED-->", 9.25, 175, 90);
+    fakeBoldText(doc, "<--MANUALLY SET-->", 9.25, 250, 90);
+    fakeBoldText(doc, "CPU INFORMATION", 11.50, 19.35, 0);
+    fakeBoldText(doc, "MONITOR INFORMATION", 11.50, 43.35, 0);
+    fakeBoldText(doc, "OWNERSHIP INFORMATION", 11.50, 55.35, 0);
+    fakeBoldText(doc, "USAGE EXPLANATION", 11.50, 73.35, 0);
+    fakeBoldText(doc, "PROHIBITTED SOFTWARE / SETTING", 125.80, 19.35, 0);
+    fakeBoldText(doc, "REQUIRED SOFTWARE / SETTING", 125.80, 49.35, 0);
+    fakeBoldText(doc, "ITEM", 18.50, 89.35, 0);
+    fakeBoldText(doc, "DETAIL SETTING", 81.80, 89.35, 0);
+    doc.setFontSize(5.95);
+    doc.text("*)", 6.25, 260.50);
+    doc.text("Refer to Computer Naming", 11.80, 264);
+    doc.text("Convention Standard.", 11.80, 266.35);
+    doc.text("**)", 6.25, 269.40);
+    doc.text("Refer to BIOS Setting", 11.80, 270.10);
+    doc.text("Standard.", 11.80, 272.35);
+    doc.setFontSize(7.25);
+    doc.text("!", 6.25, 274.85);
+    doc.setFontSize(5.95);
+    doc.text("Critical", 11.80, 274.75);
+    doc.setFont("calibrib", "bold");
+    doc.setFontSize(6.90);
+    doc.text("RECEIVED (USER)", 75.50, 260);
+    doc.text("REGISTER ASSET (IT)", 105.50, 260);
+    doc.text("CHECKID T (IT)", 140.50, 260);
+    doc.text("SET (IT)", 176, 260);
+    doc.setFontSize(8);
+    doc.setFont("calibri", "normal");
+    doc.text("DATE:", 68.75, 283.70);
+    doc.text("DATE:", 100.75, 283.70);
+    doc.text("DATE:", 132.75, 283.70);
+    doc.text("DATE:", 164.75, 283.70);
+    doc.setFont("MS-Gothic-01", "normal");
+    doc.setFontSize(7.5);
+    doc.text("MODEL          : " + cpuModel, 11.50, 22.50);
+    doc.text("S/N            : " + cpuSN, 11.50, 25.50);
+    doc.text("A/N            : " + cpuAN, 11.50, 28.50);
+    doc.text("SSD            : " + cpuSSD, 11.50, 31.50);
+    doc.text("ROM            : " + cpuRom, 11.50, 34.50);
+    doc.text("RAM            : " + cpuRam, 11.50, 37.50);
+    doc.text("Proccessor     : " + cpuProcessor, 11.50, 40.50);
+    doc.text("MODEL          : " + monitorModel, 11.50, 46.50);
+    doc.text("S/N            : " + monitorSN, 11.50, 49.50);
+    doc.text("A/N            : " + monitorAN, 11.50, 52.50);
+    doc.text("USER           : " + ownerUser, 11.50, 58.50);
+    doc.text("NPK            : " + ownerNPK, 11.50, 61.50);
+    doc.text("DEPARTMENT     : " + ownerDept, 11.50, 64.50);
+    doc.text("EXT.           : " + ownerExt, 11.50, 67.50);
+    doc.text("LOCATION       : " + ownerLocation, 11.50, 70.50);
+    doc.text("ProjectSupport", 25, 76.50);
+    doc.text("New System", 85, 76.50);
+    doc.text("Replacement", 138, 76.50);
+    doc.text("Additional", 174, 76.50);
+    doc.text("Detail:", 11.50, 79.50);
+    doc.text("USE IMAGE", 11.50, 92.50);
+    doc.text("Location Name:" + fileInput, 50.85, 92.50);
+    doc.text("OPERATING SYSTEM", 11.50, 95.50);
+    doc.text("WINDOWS VISTA", 50.85, 95.50);
+    doc.text("WINDOWS XP", 80, 95.50);
+    doc.text("WINDOWS 7", 110, 95.50);
+    doc.text("WINDOWS 8", 140, 95.50);
+    doc.text("WINDOWS 10", 170, 95.50);
+    doc.text("WINDOWS 8.1", 50.85, 98.50);
+    doc.text("Other (Android Ver. 13)", 95, 98.50);
+    doc.text("SERVICE PACKS", 11.50, 103);
+    doc.text("XP Compatibility Pack ( Windows 7 only )", 50.85, 101.50);
+    doc.text("Windows Service Pack 2", 50.85, 104.50);
+    doc.text("Office 2003 Service Pack 3", 50.85, 107.50);
+    doc.text("Office 2007 Service Pack 3", 50.85, 110.50);
+    doc.text("Office 2007 Converter", 50.85, 113.50);
+    doc.text("Outlook setting (POP 3 server from Administrator)", 50.85, 116.50);
+    doc.text("OFFICE", 11.50, 130);
+    doc.text("Microsoft Office 2016 (Standard)", 50.85, 119.50);
+    doc.text("Microsoft Office 2013 (Standard)", 50.85, 122.50);
+    doc.text("Microsoft Office 2010 (Standard)", 50.85, 125.50);
+    doc.text("Microsoft Office 2010 (Professional)", 50.85, 128.50);
+    doc.text("Microsoft Office 2007 (Standard)", 50.85, 131.50);
+    doc.text("Microsoft Office 2007 (Professional)", 50.85, 134.50);
+    doc.text("Microsoft Office 2003 (Standard)", 50.85, 137.50);
+    doc.text("Microsoft Office 2003 (Professional)", 50.85, 140.50);
+    doc.text("APPLICATIONS", 11.50, 172);
+    doc.text("Kaspersky / Sophos Antivirus", 50.85, 143.50);
+    doc.text("Forti Client", 50.85, 146.50);
+    doc.text("QAD Application", 50.85, 149.50);
+    doc.text("Desktop Central", 50.85, 152.50);
+    doc.text("Izarc", 50.85, 155.50);
+    doc.text("doPDF", 50.85, 158.50);
+    doc.text("Internet Explorer", 50.85, 161.50);
+    doc.text("Adobe Acrobat Reader", 50.85, 164.50);
+    doc.text("AR Japanese Language Support", 50.85, 167.50);
+    doc.text("DIA ( Visio Free )", 50.85, 170.50);
+    doc.text("Mdaemon Outlook Connector", 50.85, 173.50);
+    doc.text("GIMP", 50.85, 176.50);
+    doc.text("Mozilla Firefox", 50.85, 179.50);
+    doc.text("Panasonic Panaboard Document Manager", 50.85, 182.50);
+    doc.text("K-lite Codec Pack", 50.85, 185.50);
+    doc.text("Genian", 50.85, 188.50);
+    doc.text("SSH Client : Putty & WinSCP", 50.85, 191.50);
+    doc.text("Yahoo Messenger", 50.85, 194.50);
+    doc.text("Skype", 50.85, 197.50);
+    doc.text("Cisco AnyConnect", 50.85, 200.50);
+    doc.text("GENERAL SETTING AND", 11.50, 208);
+    doc.text("POLICY", 11.50, 211);
+    doc.text("REMOTE AGENT", 11.50, 220);
+    doc.text("Devide partition drive C:", 50.85, 203.50);
+    doc.text("Grant Power users enable to add/remove device", 50.85, 206.50);
+    doc.text("Regional Setting : Japanese/katakana lang supp.", 50.85, 209.50);
+    doc.text("Asian Language support", 50.85, 212.50);
+    doc.text("Disable System Restore (XP only)", 50.85, 215.50);
+    doc.text("Install Host", 50.85, 218.50);
+    doc.text("Check Remote Function", 50.85, 221.50);
+    doc.text("NETWORK SETTING", 11.50, 236.50);
+    doc.text("DETAIL LOCATION", 11.50, 251.50);
+    doc.text("BIOS SETTINGS", 11.50, 254.50);
+    doc.text("Join Domain", 50.85, 224.50);
+    doc.text("DHCP", 50.85, 227.50);
+    doc.text("Static IP:" + staticInput, 125.80, 227.50);
+    doc.text("MAC ADDRESS           : " + macAddress, 50.85, 230.50);
+    doc.text("WIRELESS MAC ADDRESS  : " + wirelessMacAddress, 50.85, 233.50);
+    doc.text("Add User Admins group as Administration and Power Users", 50.85, 236.50);
+    fakeBoldText(doc, "Administrator Users:" + adminUsers, 50.85, 239.50, 0);
+    fakeBoldText(doc, "Power Users:" + powerUsers, 50.85, 242.50, 0);
+    doc.text("Create localuser ( PowerUser Member )", 50.85, 245.50);
+    doc.text("Set Administrator Password (default)", 50.85, 248.50);
+    doc.text("ADMINISTRATION", 50.85, 251.50);
+    doc.text("PRODUCTION", 161.40, 251.50);
+    doc.text("SETUP PASSWORD", 50.85, 254.50);
+    doc.text("ASSET TAG / STICKER", 128.85, 254.50);
+    doc.text("Rev 3.0", 184.50, 290.45);
+
+    // Bagian Checklist
+    drawCheckIfChecked(doc, "usageProjectSupportLabel input", 13.85, 75.50);
+    drawCheckIfChecked(doc, "usageNewSystemLabel input", 59.65, 75.50);
+    drawCheckIfChecked(doc, "usageReplacementLabel input", 127.95, 75.50);
+    drawCheckIfChecked(doc, "usageAdditionalLabel input", 166.50, 75.50);
+    drawCheckIfChecked(doc, "osVista", 45.25, 94.50);
+    drawCheckIfChecked(doc, "osXP", 75.25, 94.50);
+    drawCheckIfChecked(doc, "os7", 105.25, 94.50);
+    drawCheckIfChecked(doc, "os8", 135.25, 94.50);
+    drawCheckIfChecked(doc, "os81", 45.25, 97.50);
+    drawCheckIfChecked(doc, "os10", 165.25, 94.50);
+    drawCheckIfChecked(doc, "osOther", 90.25, 97.50);
+    drawCheckIfChecked(doc, "serviceXP", 45.25, 100.50);
+    drawCheckIfChecked(doc, "serviceWindows", 45.25, 103.50);
+    drawCheckIfChecked(doc, "serviceOffice33", 45.25, 106.50);
+    drawCheckIfChecked(doc, "serviceOffice73", 45.25, 109.50);
+    drawCheckIfChecked(doc, "serviceOffice7Con", 45.25, 112.50);
+    drawCheckIfChecked(doc, "serviceOutlooksett", 45.25, 115.50);
+    drawCheckIfChecked(doc, "office2016", 45.25, 118.50);
+    drawCheckIfChecked(doc, "office2013", 45.25, 121.50);
+    drawCheckIfChecked(doc, "office2010", 45.25, 124.50);
+    drawCheckIfChecked(doc, "office2010Pro", 45.25, 127.50);
+    drawCheckIfChecked(doc, "office2007", 45.25, 130.50);
+    drawCheckIfChecked(doc, "office2007Pro", 45.25, 133.50);
+    drawCheckIfChecked(doc, "office2003", 45.25, 136.50);
+    drawCheckIfChecked(doc, "office2003Pro", 45.25, 139.50);
+    drawCheckIfChecked(doc, "appKospos", 45.25, 142.50);
+    drawCheckIfChecked(doc, "appForti", 45.25, 145.50);
+    drawCheckIfChecked(doc, "appQAD", 45.25, 148.50);
+    drawCheckIfChecked(doc, "aplightpDesktopCentral", 45.25, 151.50);
+    drawCheckIfChecked(doc, "appIzarc", 45.25, 154.50);
+    drawCheckIfChecked(doc, "appDoPDF", 45.25, 157.50);
+    drawCheckIfChecked(doc, "appInternet", 45.25, 160.50);
+    drawCheckIfChecked(doc, "appAcrobatReader", 45.25, 163.50);
+    drawCheckIfChecked(doc, "appARJ", 45.25, 166.50);
+    drawCheckIfChecked(doc, "appDIA", 45.25, 169.50);
+    drawCheckIfChecked(doc, "appDaemon", 45.25, 172.50);
+    drawCheckIfChecked(doc, "appGIMP", 45.25, 175.50);
+    drawCheckIfChecked(doc, "appFirefox", 45.25, 178.50);
+    drawCheckIfChecked(doc, "appPanasonic", 45.25, 181.50);
+    drawCheckIfChecked(doc, "appKlite", 45.25, 184.50);
+    drawCheckIfChecked(doc, "appGenian", 45.25, 187.50);
+    drawCheckIfChecked(doc, "appSSHClient", 45.25, 190.50);
+    drawCheckIfChecked(doc, "appYahoo", 45.25, 193.50);
+    drawCheckIfChecked(doc, "appSkype", 45.25, 196.50);
+    drawCheckIfChecked(doc, "appCisco", 45.25, 199.50);
+    drawCheckIfChecked(doc, "genDividePartition", 45.25, 202.50);
+    drawCheckIfChecked(doc, "genGrantPowerUsers", 45.25, 205.50);
+    drawCheckIfChecked(doc, "genRegionalSetting", 45.25, 208.50);
+    drawCheckIfChecked(doc, "genAsianLang", 45.25, 211.50);
+    drawCheckIfChecked(doc, "genDisableSystem", 45.25, 214.5);
+    drawCheckIfChecked(doc, "remoteInstall", 45.25, 217.50);
+    drawCheckIfChecked(doc, "remoteCheckFunction", 45.25, 220.50);
+    drawCheckIfChecked(doc, "netJoinDomain", 45.25, 223.50);
+    drawCheckIfChecked(doc, "dhcpCheckbox", 45.25, 226.50);
+    drawCheckIfChecked(doc, "staticCheckbox", 117.60, 226.50);
+    drawCheckIfChecked(doc, "netMacAddressCheck", 45.25, 229.50);
+    drawCheckIfChecked(doc, "netWirelessMacCheck", 45.25, 232.50);
+    drawCheckIfChecked(doc, "netAddUserGroup", 45.25, 235.50);
+    drawCheckIfChecked(doc, "netCreateLocalUser", 45.25, 244.50);
+    drawCheckIfChecked(doc, "netSetAdminPassword", 45.25, 247.50);
+    drawCheckIfChecked(doc, "adminCheckbox", 45.25, 250.50);
+    drawCheckIfChecked(doc, "prodCheckbox", 145.50, 250.50);
+    drawCheckIfChecked(doc, "setupPassword", 45.25, 253.50);
+    drawCheckIfChecked(doc, "assetTag", 124.90, 253.50);
+
+    doc.save(computerName + " " + ownerUser + ".pdf");
+  }
+</script>
+
+</body>
+</html>
